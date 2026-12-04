@@ -136,18 +136,20 @@ input.t{background:#0f0f10;border:1px solid var(--line);border-radius:8px;paddin
 </style>
 <div id="tools" class="glass">
   <button id="mapBtn" aria-pressed="true" title="Plan (M)"><svg class="i" viewBox="0 0 24 24"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg><span class="lb">Plan</span></button>
+  <button id="joyBtn" aria-pressed="true" title="Joystick (J)"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21"/></svg><span class="lb">Joystick</span></button>
   <button id="shotBtn" title="Capture (P)"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span class="lb">Capture</span></button>
   <button id="hideBtn" title="Hide interface (H)"><svg class="i" viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 6.2A9.8 9.8 0 0 1 12 6c5 0 9 6 9 6a16 16 0 0 1-3.1 3.6M6.5 7.6C4.3 9.3 3 12 3 12s4 6 9 6c1.4 0 2.7-.4 3.9-1"/></svg><span class="lb">Hide UI</span></button>
   <button id="helpBtn" aria-pressed="false" title="Controls"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/></svg><span class="lb">Help</span></button>
 </div>
 <div id="help" class="glass hidden" role="dialog" aria-label="Controls">
   <div class="row">
+    <span class="k">Joystick</span><span>push up or down to walk, left or right to turn. Push past the ring to walk faster.</span>
     <span class="k">W A S D</span><span>walk (arrow keys work too)</span>
     <span class="k">Drag</span><span>look around</span>
     <span class="k">Shift</span><span>walk faster</span>
     <span class="k">Q / E</span><span>lower / raise eye height</span>
     <span class="k">1 - 9</span><span>jump to anchor points</span>
-    <span class="k">M  P  H</span><span>plan, capture, hide UI</span>
+    <span class="k">M  P  H  J</span><span>plan, capture, hide UI, joystick</span>
   </div>
   <p>Click the plan to walk to a spot. With Edit on, drag a numbered pin to move it, or use the target button to move an anchor to where you're standing.</p>
   <p>Walking stays within about 5 m of the filmed route, where the scan is sharpest. The sky is a backdrop.</p>
@@ -186,10 +188,15 @@ input.t{background:#0f0f10;border:1px solid var(--line);border-radius:8px;paddin
 #modal .box.wide{width:min(980px,100%)}
 #show{position:fixed;top:12px;right:12px;z-index:8;transition:opacity .4s;font-weight:700;display:inline-flex;gap:8px;align-items:center}
 #show.fade{opacity:0}
-#pad{position:fixed;right:16px;bottom:72px;z-index:3;display:none;grid-template-columns:repeat(3,54px);grid-template-rows:repeat(2,54px);gap:6px}
-#pad button{font-size:18px;min-height:54px;padding:0;background:var(--panel);border-color:var(--line);border-radius:12px}
-body.hideui #side,body.hideui #tab,body.hideui #tools,body.hideui #help,body.hideui #hud,body.hideui #map,body.hideui #pad,body.hideui #toast{display:none!important}
-@media (pointer:coarse){#pad{display:grid}}
+/* joystick: up / down walks, left / right turns (same as the arrow keys); push past the ring to walk faster */
+#joy{position:fixed;left:calc(var(--jl,20px) + env(safe-area-inset-left));bottom:calc(var(--jb,20px) + env(safe-area-inset-bottom));z-index:3;width:124px;height:124px;border-radius:50%;display:grid;place-items:center;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab;transition:left .25s,bottom .25s,box-shadow .15s,border-color .15s}
+#joy::before{content:"";position:absolute;inset:11px;border-radius:50%;border:1px solid rgba(255,255,255,.1);pointer-events:none}
+#joy svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:rgba(255,255,255,.5);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#joy i{width:50px;height:50px;border-radius:50%;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.4);transition:transform .15s,background .15s;pointer-events:none}
+#joy.on{cursor:grabbing}
+#joy.on i{background:var(--lime);transition:background .15s}
+#joy.fast{border-color:var(--lime);box-shadow:0 0 0 2px var(--lime)}
+body.hideui #side,body.hideui #tab,body.hideui #tools,body.hideui #help,body.hideui #hud,body.hideui #map,body.hideui #joy,body.hideui #toast{display:none!important}
 @media (max-width:1100px){#tools .lb{display:none}}
 @media (max-width:1000px){#hud{display:none!important}}
 @media (max-width:700px){
@@ -200,7 +207,7 @@ body.hideui #side,body.hideui #tab,body.hideui #tools,body.hideui #help,body.hid
  #map{top:62px;bottom:auto;right:8px;padding:6px}
  #map.big{top:50%;bottom:auto;transform:translate(50%,-50%)}
  #hud{display:none!important}
- #pad{bottom:16px}
+ #joy{left:auto;right:calc(14px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));width:112px;height:112px}
  #toast{bottom:84px}
  #help{top:58px}
 }
@@ -209,9 +216,9 @@ body.hideui #side,body.hideui #tab,body.hideui #tools,body.hideui #help,body.hid
 <div id="toast" class="glass hidden" role="status"><span id="tmsg"></span><button id="tundo" class="hidden">Undo</button></div>
 <div id="modal" class="hidden"><div class="box glass" role="dialog" aria-modal="true" aria-labelledby="mt"><h3 id="mt"></h3><div id="mb"></div><div class="acts" id="ma"></div></div></div>
 <button id="show" class="glass hidden"><svg class="i" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Show interface</button>
-<div id="pad" aria-label="Touch movement">
-  <span></span><button data-k="KeyW" aria-label="Forward">▲</button><span></span>
-  <button data-k="KeyA" aria-label="Left">◀</button><button data-k="KeyS" aria-label="Back">▼</button><button data-k="KeyD" aria-label="Right">▶</button>
+<div id="joy" class="glass hidden" role="group" aria-label="Movement joystick: drag up or down to walk, left or right to turn" title="Drag to walk & turn">
+  <svg viewBox="0 0 124 124" aria-hidden="true"><path d="M56 22l6-6 6 6M56 102l6 6 6-6"/><path d="M25 66A6.5 6.5 0 1 0 12 66M9 63l3 3.5 3-3.5"/><path d="M99 66A6.5 6.5 0 1 1 112 66M109 63l3 3.5 3-3.5"/></svg>
+  <i id="joyKnob"></i>
 </div>
 
 <script>
@@ -513,7 +520,7 @@ async function openScan(id){
  const {site,scan}=f;const my=++loadToken;
  S.siteId=site.id;S.scanId=id;S.open.clear();S.open.add(site.id);S.activeAnchor=-1;S.meta=null;S.map=scan.map||null;
  if(worker){worker.terminate();worker=null;}
- texReady=false;vertexCount=0;sortBusy=false;$('hud').classList.add('hidden');$('map').classList.add('hidden');
+ texReady=false;vertexCount=0;sortBusy=false;$('hud').classList.add('hidden');$('map').classList.add('hidden');syncJoy();
  try{localStorage.setItem('txd-last-scan',id);}catch(e){}
  renderAll();setLoad(true,'Loading '+scanTitle(scan),'Downloading the 3D scan');$('lbar').style.width='0';$('lpct').textContent='';
  if(innerWidth<=700)$('side').classList.add('shut');
@@ -536,7 +543,7 @@ async function openScan(id){
   worker.onmessage=e=>{const d=e.data;
    if(d.tex){gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA32UI,d.texW,d.texH,0,gl.RGBA_INTEGER,gl.UNSIGNED_INT,d.tex);texReady=true;sortDirty=true;}
    if(d.idx){sortBusy=false;gl.bindBuffer(gl.ARRAY_BUFFER,idxBuf);gl.bufferData(gl.ARRAY_BUFFER,d.idx,gl.DYNAMIC_DRAW);
-    if(!vertexCount){setLoad(false);$('sky').classList.add('on');$('hud').classList.remove('hidden');$('map').classList.toggle('hidden',!mapOn||!S.map);layoutMap();}
+    if(!vertexCount){setLoad(false);$('sky').classList.add('on');$('hud').classList.remove('hidden');$('map').classList.toggle('hidden',!mapOn||!S.map);layoutMap();vertexCount=d.idx.length;syncJoy();}
     vertexCount=d.idx.length;}
   };
   worker.postMessage({buf:raw.buffer,n,po,co,cc},[raw.buffer]);
@@ -645,6 +652,7 @@ addEventListener('keydown',e=>{
  if(/^Digit[1-9]$/.test(e.code))jump(+e.code.slice(5)-1);
  if(e.code==='KeyH')setUi(document.body.classList.contains('hideui'));
  if(e.code==='KeyM')toggleMap();
+ if(e.code==='KeyJ'&&!e.repeat)toggleJoy();
  if(e.code==='KeyP')$('shotBtn').click();
  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();
 });
@@ -653,9 +661,58 @@ let drag=null;
 canvas.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,id:e.pointerId};canvas.setPointerCapture(e.pointerId);canvas.classList.add('drag');if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();});
 canvas.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const t=e.pointerType==='touch',s=t?0.006:0.0035,g=t?1:-1;cam.yaw+=g*(e.clientX-drag.x)*s;cam.pitch=Math.max(-1.35,Math.min(1.35,cam.pitch+g*(e.clientY-drag.y)*s));drag.x=e.clientX;drag.y=e.clientY;sortDirty=true;});
 const end=()=>{drag=null;canvas.classList.remove('drag');};canvas.addEventListener('pointerup',end);canvas.addEventListener('pointercancel',end);
-document.querySelectorAll('#pad button').forEach(b=>{const k=b.dataset.k;b.addEventListener('pointerdown',e=>{e.preventDefault();keys.add(k);});['pointerup','pointerleave','pointercancel'].forEach(t=>b.addEventListener(t,()=>keys.delete(k)));});
+
+/* ---------- joystick (mouse or touch): up / down walks, left / right turns, past the ring walks faster ---------- */
+const jb=$('joy'),jk=$('joyKnob');
+const joy={id:null,cx:0,cy:0,fw:0,turn:0,fast:false};
+let joyOn=true;try{joyOn=localStorage.getItem('txd-joystick')!=='0';}catch(e){}
+const deadZone=(v,dz)=>{const a=Math.abs(v);return a<dz?0:Math.sign(v)*Math.min(1,(a-dz)/(1-dz));};
+function joyMove(e){
+ const travel=(jb.offsetWidth-jk.offsetWidth)/2||37;
+ const dx=e.clientX-joy.cx,dy=e.clientY-joy.cy,d=Math.hypot(dx,dy),k=d>travel?travel/d:1;
+ jk.style.transform=`translate(${(dx*k).toFixed(1)}px,${(dy*k).toFixed(1)}px)`;
+ joy.fw=deadZone(-dy*k/travel,0.12);
+ const t=deadZone(dx*k/travel,0.2);joy.turn=t*Math.abs(t);
+ joy.fast=d>travel*1.3&&Math.abs(joy.fw)>0.5;jb.classList.toggle('fast',joy.fast);
+}
+function joyRelease(){joy.id=null;joy.fw=joy.turn=0;joy.fast=false;jk.style.transform='';jb.classList.remove('on','fast');}
+jb.addEventListener('pointerdown',e=>{
+ if(joy.id!==null)return;e.preventDefault();
+ const r=jb.getBoundingClientRect();joy.id=e.pointerId;joy.cx=r.left+r.width/2;joy.cy=r.top+r.height/2;
+ try{jb.setPointerCapture(e.pointerId);}catch(err){}
+ jb.classList.add('on');joyMove(e);
+ if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+});
+jb.addEventListener('pointermove',e=>{if(e.pointerId===joy.id)joyMove(e);});
+['pointerup','pointercancel','lostpointercapture'].forEach(t=>jb.addEventListener(t,e=>{if(e.pointerId===joy.id)joyRelease();}));
+jb.addEventListener('contextmenu',e=>e.preventDefault());
+addEventListener('blur',joyRelease);
+// keep the joystick bottom-left of the open view, clear of the library, the plan & the readout (phones: bottom-right, set in CSS)
+function placeJoy(){
+ if(innerWidth<=700){jb.style.removeProperty('--jl');jb.style.removeProperty('--jb');return;}
+ const side=$('side'),size=124,gap=14;
+ const left=side.classList.contains('shut')?20:side.offsetLeft+side.offsetWidth+16;
+ let bottom=20;
+ for(const el of [$('hud'),$('map')]){
+  if(el.classList.contains('hidden')||el.classList.contains('big'))continue;
+  const r=el.getBoundingClientRect();if(!r.width||!r.height)continue;
+  if(left<r.right+gap&&left+size+gap>r.left&&r.bottom>innerHeight-size-60)bottom=Math.max(bottom,innerHeight-r.top+gap);
+ }
+ jb.style.setProperty('--jl',left+'px');jb.style.setProperty('--jb',bottom+'px');
+}
+function syncJoy(){
+ $('joyBtn').setAttribute('aria-pressed',joyOn);
+ const show=joyOn&&vertexCount>0;jb.classList.toggle('hidden',!show);if(!show)joyRelease();
+ placeJoy();
+}
+function toggleJoy(){joyOn=!joyOn;try{localStorage.setItem('txd-joystick',joyOn?'1':'0');}catch(e){}syncJoy();toast(joyOn?'Joystick on':'Joystick off. Press J or the Joystick button to bring it back.');}
+$('joyBtn').onclick=toggleJoy;
+new MutationObserver(placeJoy).observe($('side'),{attributes:true,attributeFilter:['class']});
+if(window.ResizeObserver){const ro=new ResizeObserver(placeJoy);ro.observe($('map'));ro.observe($('hud'));}
+syncJoy();
+
 function resize(){const dpr=Math.min(devicePixelRatio||1,1.5);canvas.width=Math.round(innerWidth*dpr);canvas.height=Math.round(innerHeight*dpr);}
-addEventListener('resize',()=>{resize();layoutMap();});resize();
+addEventListener('resize',()=>{resize();layoutMap();placeJoy();});resize();
 
 /* ---------- frame loop ---------- */
 let last=performance.now(),frames=0,fpsT=last,lastXY='';
@@ -665,10 +722,13 @@ function frame(now){
   const run=keys.has('ShiftLeft')||keys.has('ShiftRight')?3.6:1.5;
   let fw=(keys.has('KeyW')||keys.has('ArrowUp')?1:0)-(keys.has('KeyS')||keys.has('ArrowDown')?1:0);
   let st=(keys.has('KeyD')?1:0)-(keys.has('KeyA')?1:0);
-  const turn=(keys.has('ArrowRight')?1:0)-(keys.has('ArrowLeft')?1:0);if(turn){cam.yaw-=turn*1.6*dt;sortDirty=true;}
+  const turn=Math.max(-1,Math.min(1,(keys.has('ArrowRight')?1:0)-(keys.has('ArrowLeft')?1:0)+joy.turn));if(turn){cam.yaw-=turn*1.6*dt;sortDirty=true;}
   if(keys.has('KeyE'))cam.eye=Math.min(4,cam.eye+1.2*dt);if(keys.has('KeyQ'))cam.eye=Math.max(0.8,cam.eye-1.2*dt);
-  if(fw||st){const l=Math.hypot(fw,st);fw/=l;st/=l;const cy=Math.cos(cam.yaw),sy=Math.sin(cam.yaw);
-   const dx=(fw*cy+st*sy)*run*dt,dy=(fw*sy-st*cy)*run*dt;
+  let vf=0,vs=0;
+  if(fw||st){const l=Math.hypot(fw,st);vf=fw/l*run;vs=st/l*run;}
+  if(joy.fw){vf=Math.max(-3.6,Math.min(3.6,vf+joy.fw*(joy.fast?3.6:1.5)));}
+  if(vf||vs){const cy=Math.cos(cam.yaw),sy=Math.sin(cam.yaw);
+   const dx=(vf*cy+vs*sy)*dt,dy=(vf*sy-vs*cy)*dt;
    if(ground(cam.x+dx,cam.y+dy)!=null){cam.x+=dx;cam.y+=dy;}else if(ground(cam.x+dx,cam.y)!=null){cam.x+=dx;}else if(ground(cam.x,cam.y+dy)!=null){cam.y+=dy;}
    sortDirty=true;if(S.activeAnchor>=0){S.activeAnchor=-1;renderAnchors();}}
   const g=ground(cam.x,cam.y);if(g!=null){const tz=g+cam.eye;const nz=cam.z+(tz-cam.z)*Math.min(1,dt*7);if(Math.abs(nz-cam.z)>1e-4){cam.z=nz;sortDirty=true;}}
