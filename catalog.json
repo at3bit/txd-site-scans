@@ -1,0 +1,196 @@
+{
+ "version": 1,
+ "edition": "web",
+ "sites": [
+  {
+   "id": "holladay-hills",
+   "name": "Holladay Hills",
+   "location": "Holladay, Utah",
+   "scans": [
+    {
+     "id": "hh-run1",
+     "title": "Run 1 - plaza & colonnade",
+     "captured": "2026-11-24",
+     "splats": 800000,
+     "glb": {
+      "url": "scans/hh-run1.glb",
+      "bytes": 22401116
+     },
+     "meta": "data/hh-run1.json",
+     "map": {
+      "src": "maps/plaza.jpg",
+      "x0": -34.966,
+      "y1": 47.992,
+      "mpp": 0.1,
+      "w": 695,
+      "h": 1225
+     }
+    },
+    {
+     "id": "hh-runs2-4",
+     "title": "Runs 2-4 - landscaping & roadside",
+     "captured": "2026-11-24",
+     "splats": 800000,
+     "glb": {
+      "url": "scans/hh-runs2-4.glb",
+      "bytes": 22401128
+     },
+     "meta": "data/hh-runs2-4.json",
+     "map": {
+      "src": "maps/roadside.jpg",
+      "x0": -47.187,
+      "y1": 40.163,
+      "mpp": 0.1,
+      "w": 875,
+      "h": 775
+     }
+    }
+   ]
+  },
+  {
+   "id": "silo-park",
+   "name": "Silo Park",
+   "location": "Granary District, Salt Lake City",
+   "scans": [
+    {
+     "id": "sp-lawn",
+     "title": "Lawn",
+     "captured": "2026-11-24",
+     "splats": 800000,
+     "glb": {
+      "url": "scans/sp-lawn.glb",
+      "bytes": 22401100
+     },
+     "meta": "data/sp-lawn.json",
+     "map": {
+      "src": "maps/sp-lawn.jpg",
+      "x0": -30.698,
+      "y1": 18.364,
+      "mpp": 0.1,
+      "w": 615,
+      "h": 380
+     }
+    },
+    {
+     "id": "sp-podium",
+     "title": "Podium",
+     "captured": "2026-11-24",
+     "splats": 800000,
+     "glb": {
+      "url": "scans/sp-podium.glb",
+      "bytes": 22401104
+     },
+     "meta": "data/sp-podium.json",
+     "map": {
+      "src": "maps/sp-podium.jpg",
+      "x0": -44.269,
+      "y1": 32.104,
+      "mpp": 0.1,
+      "w": 685,
+      "h": 555
+     }
+    },
+    {
+     "id": "sp-framed-floors",
+     "title": "Framed floors",
+     "captured": "2026-11-24",
+     "splats": 800000,
+     "glb": {
+      "url": "scans/sp-framed-floors.glb",
+      "bytes": 22401124
+     },
+     "meta": "data/sp-framed-floors.json",
+     "map": {
+      "src": "maps/sp-framed-floors.jpg",
+      "x0": -34.015,
+      "y1": 34.026,
+      "mpp": 0.1,
+      "w": 585,
+      "h": 575
+     }
+    },
+    {
+     "id": "sp-terrace",
+     "title": "Top floor & terrace",
+     "captured": "2026-11-24",
+     "splats": 800000,
+     "glb": {
+      "url": "scans/sp-terrace.glb",
+      "bytes": 22401120
+     },
+     "meta": "data/sp-terrace.json",
+     "map": {
+      "src": "maps/sp-terrace.jpg",
+      "x0": -14.689,
+      "y1": 16.247,
+      "mpp": 0.1,
+      "w": 315,
+      "h": 310
+     }
+    },
+    {
+     "id": "sp-rooftop",
+     "title": "Rooftop",
+     "captured": "2026-11-24",
+     "splats": 800000,
+     "glb": {
+      "url": "scans/sp-rooftop.glb",
+      "bytes": 22401108
+     },
+     "meta": "data/sp-rooftop.json",
+     "map": {
+      "src": "maps/sp-rooftop.jpg",
+      "x0": -24.61,
+      "y1": 28.3,
+      "mpp": 0.1,
+      "w": 430,
+      "h": 480
+     }
+    },
+    {
+     "id": "sp-exterior",
+     "title": "Site exterior",
+     "captured": "2026-11-24",
+     "splats": 800000,
+     "glb": {
+      "url": "scans/sp-exterior.glb",
+      "bytes": 22401116
+     },
+     "meta": "data/sp-exterior.json",
+     "map": {
+      "src": "maps/sp-exterior.jpg",
+      "x0": -24.652,
+      "y1": 13.956,
+      "mpp": 0.1,
+      "w": 525,
+      "h": 355
+     }
+    }
+   ]
+  }
+ ],
+ "edits": {
+  "synced": "2026-12-04",
+  "sites": {},
+  "scans": {
+   "sp-exterior": {
+    "title": "B2 Wine Bar Patio & 2F Terrace"
+   },
+   "sp-framed-floors": {
+    "title": "Lounge & Lobby"
+   },
+   "sp-lawn": {
+    "title": "Lawn & Silos"
+   },
+   "sp-podium": {
+    "title": "Fitness"
+   },
+   "sp-rooftop": {
+    "title": "Rooftop & 711"
+   },
+   "sp-terrace": {
+    "title": "Amenity Room & Terrace"
+   }
+  }
+ }
+}

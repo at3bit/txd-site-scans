@@ -1,0 +1,7 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "headers": [
+    { "source": "/scans/(.*)", "headers": [ { "key": "Cache-Control", "value": "private, max-age=86400" } ] },
+    { "source": "/(.*)", "headers": [ { "key": "X-Robots-Tag", "value": "noindex, nofollow" }, { "key": "Referrer-Policy", "value": "same-origin" } ] }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "name": "txd-site-scans",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Techton-XD Site Scans: walkable 3D scans of project sites (static site + password middleware)",
+  "dependencies": {
+    "@vercel/functions": "3.12.1"
+  }
+}
