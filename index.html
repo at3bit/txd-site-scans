@@ -137,6 +137,7 @@ input.t{background:#0f0f10;border:1px solid var(--line);border-radius:8px;paddin
 <div id="tools" class="glass">
   <button id="mapBtn" aria-pressed="true" title="Plan (M)"><svg class="i" viewBox="0 0 24 24"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg><span class="lb">Plan</span></button>
   <button id="joyBtn" aria-pressed="true" title="Joystick (J)"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21"/></svg><span class="lb">Joystick</span></button>
+  <button id="mkBtn" aria-pressed="false" title="Markup (K)"><svg class="i" viewBox="0 0 24 24"><path d="M14.5 4.5l3 3L9 16l-4 1 1-4zM3 21c2.5 0 3.5-1.5 5.5-1.5S11.5 21 14 21s3.5-1.5 5.5-1.5"/></svg><span class="lb">Markup</span></button>
   <button id="shotBtn" title="Capture (P)"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span class="lb">Capture</span></button>
   <button id="hideBtn" title="Hide interface (H)"><svg class="i" viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 6.2A9.8 9.8 0 0 1 12 6c5 0 9 6 9 6a16 16 0 0 1-3.1 3.6M6.5 7.6C4.3 9.3 3 12 3 12s4 6 9 6c1.4 0 2.7-.4 3.9-1"/></svg><span class="lb">Hide UI</span></button>
   <button id="helpBtn" aria-pressed="false" title="Controls"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/></svg><span class="lb">Help</span></button>
@@ -149,8 +150,9 @@ input.t{background:#0f0f10;border:1px solid var(--line);border-radius:8px;paddin
     <span class="k">Shift</span><span>walk faster</span>
     <span class="k">Q / E</span><span>lower / raise eye height</span>
     <span class="k">1 - 9</span><span>jump to anchor points</span>
-    <span class="k">M  P  H  J</span><span>plan, capture, hide UI, joystick</span>
+    <span class="k">M P H J K</span><span>plan, capture, hide UI, joystick, markup</span>
   </div>
+  <p>Markup pauses walking so your drawing stays lined up with the view. Hold Shift for straight lines, squares & circles. Export PNG saves the view with your drawing.</p>
   <p>Click the plan to walk to a spot. With Edit on, drag a numbered pin to move it, or use the target button to move an anchor to where you're standing.</p>
   <p>Walking stays within about 5 m of the filmed route, where the scan is sharpest. The sky is a backdrop.</p>
 </div>
@@ -197,6 +199,36 @@ input.t{background:#0f0f10;border:1px solid var(--line);border-radius:8px;paddin
 #joy.on i{background:var(--lime);transition:background .15s}
 #joy.fast{border-color:var(--lime);box-shadow:0 0 0 2px var(--lime)}
 body.hideui #side,body.hideui #tab,body.hideui #tools,body.hideui #help,body.hideui #hud,body.hideui #map,body.hideui #joy,body.hideui #toast{display:none!important}
+/* markup: a drawing layer over the paused view, with its own tool bar */
+#mkc{position:fixed;inset:0;width:100%;height:100%;z-index:2;display:none;touch-action:none;cursor:crosshair;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#mkc.erase{cursor:none}
+#mkbar{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:5;display:none;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 16px;padding:6px 10px;width:max-content;max-width:calc(100vw - 16px);touch-action:manipulation}
+body.markup #mkc{display:block}
+body.markup #mkbar{display:flex}
+body.markup #side,body.markup #tab,body.markup #tools,body.markup #help,body.markup #hud,body.markup #map,body.markup #joy,body.markup #show{display:none!important}
+body.markup #toast{top:12px;bottom:auto}
+.mkg{display:flex;align-items:center;gap:4px}
+#mkbar button{min-height:38px;border-color:transparent;background:none;font-weight:700;font-size:13.5px}
+@media (hover:hover){#mkbar button:hover:not(:disabled){background:rgba(255,255,255,.1)}}
+#mkbar .mkg>button.ic{width:38px;padding:0;display:inline-grid;place-items:center}
+#mkTools button[aria-pressed=true],#mkTools button[aria-pressed=true]:hover{background:var(--lime);color:#17161a}
+#mkColors{gap:7px;padding:0 2px}
+#mkColors button{width:26px;height:26px;min-height:26px;padding:0;border-radius:50%;background:var(--c);border:2px solid rgba(255,255,255,.28)}
+@media (hover:hover){#mkColors button:hover{background:var(--c)!important;transform:scale(1.08)}}
+#mkColors button[aria-pressed=true],#mkColors .cust.on{box-shadow:0 0 0 2px #17161a,0 0 0 4px #fff}
+#mkColors .cust{width:26px;height:26px;border-radius:50%;padding:3px;display:grid;background:conic-gradient(#ff3b30,#ffd60a,#c9f23c,#30d5c8,#0a84ff,#bf5af2,#ff3b30);cursor:pointer}
+#mkColors .cust input{width:100%;height:100%;padding:0;border:0;border-radius:50%;background:none;cursor:pointer;-webkit-appearance:none;appearance:none}
+#mkColors .cust input::-webkit-color-swatch-wrapper{padding:0}
+#mkColors .cust input::-webkit-color-swatch{border:0;border-radius:50%}
+#mkColors .cust input::-moz-color-swatch{border:0;border-radius:50%}
+#mkSize{width:112px;accent-color:var(--lime);cursor:pointer}
+#mkDot{width:34px;height:34px;display:grid;place-items:center}
+#mkDot i{display:block;border-radius:50%;background:var(--c);box-shadow:0 0 0 1px rgba(255,255,255,.35)}
+#mkbar .primary{background:var(--lime);border-color:var(--lime);color:#17161a;font-weight:800}
+#mkbar button.primary:hover:not(:disabled){background:#d8ff5a}
+#mkbar .wide{display:inline-flex;align-items:center;gap:7px;padding:0 14px}
+#mkDone{border-color:var(--line)!important}
+@media (pointer:coarse){#mkbar button{min-height:42px}#mkbar .mkg>button.ic{width:42px}#mkColors button,#mkColors .cust{width:32px;height:32px;min-height:32px}#mkColors{gap:8px}}
 @media (max-width:1100px){#tools .lb{display:none}}
 @media (max-width:1000px){#hud{display:none!important}}
 @media (max-width:700px){
@@ -210,12 +242,43 @@ body.hideui #side,body.hideui #tab,body.hideui #tools,body.hideui #help,body.hid
  #joy{left:auto;right:calc(14px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));width:112px;height:112px}
  #toast{bottom:84px}
  #help{top:58px}
+ #mkbar{bottom:calc(8px + env(safe-area-inset-bottom));gap:6px 10px;padding:6px}
+ #mkSize{width:96px}
 }
 </style>
 <div id="load" class="glass hidden"><h2 id="ltitle">Loading scan</h2><p id="lsub">Downloading the 3D scan</p><div class="bar"><i id="lbar"></i></div><p id="lpct">0 MB</p></div>
 <div id="toast" class="glass hidden" role="status"><span id="tmsg"></span><button id="tundo" class="hidden">Undo</button></div>
 <div id="modal" class="hidden"><div class="box glass" role="dialog" aria-modal="true" aria-labelledby="mt"><h3 id="mt"></h3><div id="mb"></div><div class="acts" id="ma"></div></div></div>
 <button id="show" class="glass hidden"><svg class="i" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Show interface</button>
+<canvas id="mkc" aria-label="Markup layer: draw on the view"></canvas>
+<div id="mkbar" class="glass" role="toolbar" aria-label="Markup tools">
+  <div class="mkg" id="mkTools">
+    <button class="ic" data-tool="pen" aria-pressed="true" title="Pen" aria-label="Pen"><svg class="i" viewBox="0 0 24 24"><path d="M14.5 4.5l3 3L8 17l-4 1 1-4zM12.5 6.5l3 3"/></svg></button>
+    <button class="ic" data-tool="line" aria-pressed="false" title="Line (hold Shift to snap to 45°)" aria-label="Line"><svg class="i" viewBox="0 0 24 24"><path d="M5 19L19 5"/></svg></button>
+    <button class="ic" data-tool="arrow" aria-pressed="false" title="Arrow (hold Shift to snap to 45°)" aria-label="Arrow"><svg class="i" viewBox="0 0 24 24"><path d="M5 19L18 6M10 5.5h8.5V14"/></svg></button>
+    <button class="ic" data-tool="rect" aria-pressed="false" title="Box (hold Shift for a square)" aria-label="Box"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="1.5"/></svg></button>
+    <button class="ic" data-tool="ellipse" aria-pressed="false" title="Circle (hold Shift for a perfect circle)" aria-label="Circle"><svg class="i" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="8.5" ry="6.5"/></svg></button>
+    <button class="ic" data-tool="eraser" aria-pressed="false" title="Eraser" aria-label="Eraser"><svg class="i" viewBox="0 0 24 24"><path d="M9 20h11M13.5 4.9a2 2 0 0 1 2.8 0l3.3 3.3a2 2 0 0 1 0 2.8L11 19.6H7.6L3.9 16a2 2 0 0 1 0-2.8zM8.5 10l6 6"/></svg></button>
+  </div>
+  <div class="mkg" id="mkColors">
+    <button data-color="#ff3b30" style="--c:#ff3b30" aria-pressed="true" title="Red" aria-label="Red"></button>
+    <button data-color="#ffd60a" style="--c:#ffd60a" aria-pressed="false" title="Yellow" aria-label="Yellow"></button>
+    <button data-color="#c9f23c" style="--c:#c9f23c" aria-pressed="false" title="Chartreuse" aria-label="Chartreuse"></button>
+    <button data-color="#0a84ff" style="--c:#0a84ff" aria-pressed="false" title="Blue" aria-label="Blue"></button>
+    <button data-color="#ffffff" style="--c:#ffffff" aria-pressed="false" title="White" aria-label="White"></button>
+    <button data-color="#17161a" style="--c:#17161a" aria-pressed="false" title="Black" aria-label="Black"></button>
+    <label class="cust" title="Pick any color"><input type="color" id="mkCustom" value="#ff8a00" aria-label="Pick any color"></label>
+  </div>
+  <div class="mkg"><input type="range" id="mkSize" min="2" max="32" step="1" value="6" aria-label="Stroke size" title="Stroke size"><span id="mkDot" aria-hidden="true"><i></i></span></div>
+  <div class="mkg">
+    <button class="ic" id="mkUndo" title="Undo (Ctrl+Z)" aria-label="Undo"><svg class="i" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+    <button class="ic" id="mkClear" title="Clear all" aria-label="Clear all"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>
+  </div>
+  <div class="mkg">
+    <button class="primary wide" id="mkExport" title="Save the view & your drawing as a PNG"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Export PNG</button>
+    <button class="wide" id="mkDone" title="Leave markup & walk again (Esc)">Done</button>
+  </div>
+</div>
 <div id="joy" class="glass hidden" role="group" aria-label="Movement joystick: drag up or down to walk, left or right to turn" title="Drag to walk & turn">
   <svg viewBox="0 0 124 124" aria-hidden="true"><path d="M56 22l6-6 6 6M56 102l6 6 6-6"/><path d="M25 66A6.5 6.5 0 1 0 12 66M9 63l3 3.5 3-3.5"/><path d="M99 66A6.5 6.5 0 1 1 112 66M109 63l3 3.5 3-3.5"/></svg>
   <i id="joyKnob"></i>
@@ -235,6 +298,8 @@ const S={cat:null,sitesDb:{},scansDb:{},open:new Set(),siteId:null,scanId:null,m
  activeAnchor:-1,edit:false,db:null,canWrite:false,dbReady:false,undo:[],drag:null};
 const cam={x:0,y:0,z:1.65,yaw:0,pitch:-0.05,eye:1.65};
 const keys=new Set();
+// markup: actions are drawn in screen (CSS px) space over a paused view; 'clear' entries make Clear all undoable
+const mk={on:false,tool:'pen',color:'#ff3b30',custom:false,size:6,acts:[],cur:null,id:null,hover:null};
 
 /* ---------- WebGL splat renderer ---------- */
 const canvas=$('c');
@@ -509,14 +574,15 @@ function ask({title,body,ok,danger,html,check,grab,cancel='Cancel',wide,noCancel
  });
 }
 $('modal').addEventListener('click',e=>{if(e.target.id==='modal'&&modalDone)modalDone();});
-let toastT=0;
-function toast(msg,withUndo){$('tmsg').textContent=msg;$('tundo').classList.toggle('hidden',!withUndo);$('toast').classList.remove('hidden');clearTimeout(toastT);toastT=setTimeout(()=>$('toast').classList.add('hidden'),withUndo?7000:3500);}
-$('tundo').onclick=()=>{$('toast').classList.add('hidden');undo();};
+let toastT=0,toastUndo=null;
+function toast(msg,withUndo){$('tmsg').textContent=msg;toastUndo=typeof withUndo==='function'?withUndo:withUndo?undo:null;$('tundo').classList.toggle('hidden',!toastUndo);$('toast').classList.remove('hidden');clearTimeout(toastT);toastT=setTimeout(()=>$('toast').classList.add('hidden'),toastUndo?7000:3500);}
+$('tundo').onclick=()=>{$('toast').classList.add('hidden');const f=toastUndo;toastUndo=null;if(f)f();};
 
 /* ---------- loading a scan ---------- */
 function setLoad(on,t,s){$('load').classList.toggle('hidden',!on);if(t)$('ltitle').textContent=t;if(s)$('lsub').textContent=s;}
 async function openScan(id){
  const f=scanById(id);if(!f||f.scan.status||!gl)return;
+ if(mk.on)setMarkup(false);
  const {site,scan}=f;const my=++loadToken;
  S.siteId=site.id;S.scanId=id;S.open.clear();S.open.add(site.id);S.activeAnchor=-1;S.meta=null;S.map=scan.map||null;
  if(worker){worker.terminate();worker=null;}
@@ -619,23 +685,25 @@ $('hideBtn').onclick=()=>setUi(false);$('show').onclick=()=>setUi(true);addEvent
 $('helpBtn').onclick=()=>{const h=$('help').classList.toggle('hidden');$('helpBtn').setAttribute('aria-pressed',!h);};
 
 /* ---------- capture ---------- */
-let capReq=false;
-$('shotBtn').onclick=()=>{if(!vertexCount){toast('Open a scan first.');return;}capReq=true;};
+let capReq=false,capMk=false;
+$('shotBtn').onclick=()=>{if(!vertexCount){toast('Open a scan first.');return;}capMk=false;capReq=true;};
 function slug(s){return String(s).toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40);}
 function finishCapture(){
  const w=canvas.width,h=canvas.height,c2=document.createElement('canvas');c2.width=w;c2.height=h;const x=c2.getContext('2d');
  const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#6b9bd8');g.addColorStop(.55,'#a9c6e6');g.addColorStop(1,'#dfe8f1');x.fillStyle=g;x.fillRect(0,0,w,h);
  x.drawImage(canvas,0,0);
+ const withMk=capMk&&mk.on;capMk=false;
+ if(withMk){const L=document.createElement('canvas');L.width=w;L.height=h;const lx=L.getContext('2d'),k=w/innerWidth;lx.setTransform(k,0,0,k,0,0);for(const m of mkVisible())mkPaint(lx,m);x.drawImage(L,0,0);}
  const s=siteById(S.siteId),c=scanById(S.scanId),a=anchors()[S.activeAnchor],d=new Date(),p=n=>String(n).padStart(2,'0');
- const name=[slug(s?s.name:'site'),slug(c?scanTitle(c.scan):'scan'),a?slug(a.name):'',`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`].filter(Boolean).join('_')+'.png';
- c2.toBlob(b=>{if(!b){toast("Couldn't capture this view.");return;}showShot(b,name,w,h);},'image/png');
+ const name=[slug(s?s.name:'site'),slug(c?scanTitle(c.scan):'scan'),a?slug(a.name):'',withMk?'markup':'',`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`].filter(Boolean).join('_')+'.png';
+ c2.toBlob(b=>{if(!b){toast("Couldn't capture this view.");return;}showShot(b,name,w,h,withMk?'Markup ready':'Capture ready');},'image/png');
 }
-function showShot(blob,name,w,h){
+function showShot(blob,name,w,h,title='Capture ready'){
  const url=URL.createObjectURL(blob);
  const dl=S.dl,body=`<img src="${url}" alt="Captured view"><p>${esc(name)}<br>${w} × ${h} px${dl?'':'<br>Right-click or long-press the image to save it.'}</p>`;
  const save=()=>{dl.save({filename:name,data:blob}).then(r=>{if(r&&r.status==='saved')toast('Capture saved');}).catch(e=>{const c=e&&e.code;if(c==='declined')return;
   toast(c==='rate_limited'?'A save prompt is already open.':c==='host_unavailable'?'This app can\'t save files. Open the page in a browser to save captures.':"Couldn't save the capture here. Right-click the image to save it.");});return true;};
- ask(dl?{title:'Capture ready',html:true,wide:true,body,ok:'Download PNG',cancel:'Close',grab:save}:{title:'Capture ready',html:true,wide:true,body,ok:'Done',noCancel:true})
+ ask(dl?{title,html:true,wide:true,body,ok:'Download PNG',cancel:'Close',grab:save}:{title,html:true,wide:true,body,ok:'Done',noCancel:true})
   .then(()=>setTimeout(()=>URL.revokeObjectURL(url),60000));
  const cp=document.createElement('button');cp.textContent='Copy image';cp.onclick=async()=>{try{await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);toast('Image copied');}catch(e){toast("Copy isn't allowed here. Use Download or right-click the image.");}};
  $('ma').prepend(cp);
@@ -644,8 +712,13 @@ function showShot(blob,name,w,h){
 /* ---------- input ---------- */
 const typing=e=>e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA');
 addEventListener('keydown',e=>{
- if(e.key==='Escape'){if(modalDone){modalDone();return;}if(mapBig){$('bigBtn').click();return;}if(document.body.classList.contains('hideui')){setUi(true);return;}$('help').classList.add('hidden');$('helpBtn').setAttribute('aria-pressed',false);return;}
+ if(e.key==='Escape'){if(modalDone){modalDone();return;}if(mk.on){if(mk.cur){mk.cur=null;mk.id=null;mkReq();}else leaveMarkup();return;}if(mapBig){$('bigBtn').click();return;}if(document.body.classList.contains('hideui')){setUi(true);return;}$('help').classList.add('hidden');$('helpBtn').setAttribute('aria-pressed',false);return;}
  if(typing(e)||modalDone)return;
+ if(mk.on){
+  if((e.metaKey||e.ctrlKey)&&e.code==='KeyZ'&&!e.shiftKey){e.preventDefault();mkUndo();}
+  else if(e.code==='KeyK'&&!e.repeat&&!e.metaKey&&!e.ctrlKey&&!e.altKey)leaveMarkup();
+  return;
+ }
  if((e.metaKey||e.ctrlKey)&&e.code==='KeyZ'){e.preventDefault();undo();return;}
  if(e.metaKey||e.ctrlKey||e.altKey)return;
  keys.add(e.code);
@@ -653,6 +726,7 @@ addEventListener('keydown',e=>{
  if(e.code==='KeyH')setUi(document.body.classList.contains('hideui'));
  if(e.code==='KeyM')toggleMap();
  if(e.code==='KeyJ'&&!e.repeat)toggleJoy();
+ if(e.code==='KeyK'&&!e.repeat){keys.delete('KeyK');setMarkup(true);}
  if(e.code==='KeyP')$('shotBtn').click();
  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();
 });
@@ -711,14 +785,117 @@ new MutationObserver(placeJoy).observe($('side'),{attributes:true,attributeFilte
 if(window.ResizeObserver){const ro=new ResizeObserver(placeJoy);ro.observe($('map'));ro.observe($('hud'));}
 syncJoy();
 
+/* ---------- markup: pen, line, arrow, box, circle & eraser over a paused view; export with the scan ---------- */
+const mkc=$('mkc'),mkx=mkc.getContext('2d');
+try{const v=JSON.parse(localStorage.getItem('txd-markup')||'{}');if(/^#[0-9a-f]{6}$/i.test(v.color||'')){mk.color=v.color;mk.custom=!!v.custom;}if(v.size>=2&&v.size<=32)mk.size=Math.round(v.size);}catch(e){}
+if(mk.custom)$('mkCustom').value=mk.color;$('mkSize').value=mk.size;
+const mkEraserW=()=>Math.max(16,mk.size*3);
+function mkVisible(){let i=mk.acts.length;while(i--)if(mk.acts[i].t==='clear')break;return mk.acts.slice(i+1);}
+function mkPaint(x,a){
+ const p=a.p;x.save();x.lineCap='round';x.lineJoin='round';x.lineWidth=a.w;x.strokeStyle=x.fillStyle=a.c;
+ if(a.t==='erase'){x.globalCompositeOperation='destination-out';x.strokeStyle=x.fillStyle='#000';}
+ x.beginPath();
+ if(a.t==='pen'||a.t==='erase'){const n=p.length/2;
+  if(n<2){x.arc(p[0],p[1],a.w/2,0,Math.PI*2);x.fill();}
+  else{x.moveTo(p[0],p[1]);for(let i=1;i<n-1;i++)x.quadraticCurveTo(p[2*i],p[2*i+1],(p[2*i]+p[2*i+2])/2,(p[2*i+1]+p[2*i+3])/2);x.lineTo(p[2*n-2],p[2*n-1]);x.stroke();}
+ }else{const [x0,y0,x1,y1]=p;
+  if(a.t==='line'){x.moveTo(x0,y0);x.lineTo(x1,y1);x.stroke();}
+  else if(a.t==='arrow'){const len=Math.hypot(x1-x0,y1-y0),c=(x1-x0)/(len||1),s=(y1-y0)/(len||1),hl=Math.min(len*.6,Math.max(14,a.w*3.6)),hw=hl*.6;
+   x.moveTo(x0,y0);x.lineTo(x1-c*hl*.7,y1-s*hl*.7);x.stroke();
+   x.beginPath();x.moveTo(x1,y1);x.lineTo(x1-c*hl-s*hw,y1-s*hl+c*hw);x.lineTo(x1-c*hl+s*hw,y1-s*hl-c*hw);x.closePath();x.lineWidth=Math.min(a.w,4);x.fill();x.stroke();}
+  else if(a.t==='rect'){x.rect(Math.min(x0,x1),Math.min(y0,y1),Math.abs(x1-x0),Math.abs(y1-y0));x.stroke();}
+  else if(a.t==='ellipse'){x.ellipse((x0+x1)/2,(y0+y1)/2,Math.abs(x1-x0)/2,Math.abs(y1-y0)/2,0,0,Math.PI*2);x.stroke();}
+ }
+ x.restore();
+}
+let mkRaf=0;
+const mkReq=()=>{if(!mkRaf)mkRaf=requestAnimationFrame(mkDraw);};
+function mkDraw(){
+ mkRaf=0;const d=mkc.width/innerWidth||1;
+ mkx.setTransform(1,0,0,1,0,0);mkx.clearRect(0,0,mkc.width,mkc.height);mkx.setTransform(d,0,0,d,0,0);
+ for(const a of mkVisible())mkPaint(mkx,a);if(mk.cur)mkPaint(mkx,mk.cur);
+ if(mk.on&&mk.hover&&mk.tool==='eraser'){const r=mkEraserW()/2;mkx.lineWidth=3;mkx.strokeStyle='rgba(23,22,26,.6)';mkx.beginPath();mkx.arc(mk.hover.x,mk.hover.y,r,0,Math.PI*2);mkx.stroke();mkx.lineWidth=1.5;mkx.strokeStyle='#fff';mkx.stroke();}
+ mkUi();
+}
+function mkUi(){
+ $('mkUndo').disabled=!mk.acts.length;$('mkClear').disabled=!mkVisible().length;
+ document.querySelectorAll('#mkTools button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===mk.tool));
+ document.querySelectorAll('#mkColors button').forEach(b=>b.setAttribute('aria-pressed',!mk.custom&&b.dataset.color===mk.color));
+ document.querySelector('#mkColors .cust').classList.toggle('on',mk.custom);
+ const dot=$('mkDot').firstElementChild,dw=mk.tool==='eraser'?Math.min(32,mkEraserW()):mk.size;dot.style.width=dot.style.height=dw+'px';dot.style.setProperty('--c',mk.tool==='eraser'?'rgba(255,255,255,.18)':mk.color);
+ mkc.classList.toggle('erase',mk.tool==='eraser');
+}
+function mkSave(){try{localStorage.setItem('txd-markup',JSON.stringify({color:mk.color,custom:mk.custom,size:mk.size}));}catch(e){}}
+function mkResize(){const d=Math.min(devicePixelRatio||1,2);mkc.width=Math.round(innerWidth*d);mkc.height=Math.round(innerHeight*d);mkDraw();}
+mkc.addEventListener('pointerdown',e=>{
+ if(mk.id!==null||(e.pointerType==='mouse'&&e.button!==0))return;e.preventDefault();
+ mk.id=e.pointerId;try{mkc.setPointerCapture(e.pointerId);}catch(err){}
+ const x=e.clientX,y=e.clientY,t=mk.tool==='eraser'?'erase':mk.tool;
+ mk.cur={t,c:mk.color,w:t==='erase'?mkEraserW():mk.size,p:(t==='pen'||t==='erase')?[x,y]:[x,y,x,y]};
+ mk.hover=e.pointerType==='mouse'?{x,y}:null;mkReq();
+});
+mkc.addEventListener('pointermove',e=>{
+ if(e.pointerType==='mouse')mk.hover={x:e.clientX,y:e.clientY};
+ const c=mk.cur;if(e.pointerId!==mk.id||!c){if(mk.tool==='eraser')mkReq();return;}
+ if(c.t==='pen'||c.t==='erase'){
+  const evs=(e.getCoalescedEvents&&e.getCoalescedEvents())||[];
+  for(const ev of (evs.length?evs:[e])){const n=c.p.length;if(Math.hypot(ev.clientX-c.p[n-2],ev.clientY-c.p[n-1])>=1.5)c.p.push(ev.clientX,ev.clientY);}
+ }else{
+  let dx=e.clientX-c.p[0],dy=e.clientY-c.p[1];
+  if(e.shiftKey){
+   if(c.t==='line'||c.t==='arrow'){const L=Math.hypot(dx,dy),A=Math.round(Math.atan2(dy,dx)/(Math.PI/4))*(Math.PI/4);dx=Math.cos(A)*L;dy=Math.sin(A)*L;}
+   else{const m=Math.max(Math.abs(dx),Math.abs(dy));dx=(dx<0?-1:1)*m;dy=(dy<0?-1:1)*m;}
+  }
+  c.p[2]=c.p[0]+dx;c.p[3]=c.p[1]+dy;
+ }
+ mkReq();
+});
+function mkEnd(e,keep){
+ if(e.pointerId!==mk.id)return;mk.id=null;const c=mk.cur;mk.cur=null;
+ if(keep&&c){const big=(c.t==='pen'||c.t==='erase')||Math.hypot(c.p[2]-c.p[0],c.p[3]-c.p[1])>=4;if(big&&!(c.t==='erase'&&!mkVisible().length))mk.acts.push(c);}
+ mkReq();
+}
+mkc.addEventListener('pointerup',e=>mkEnd(e,true));
+mkc.addEventListener('pointercancel',e=>mkEnd(e,false));
+mkc.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&mk.id===null){mk.hover=null;mkReq();}});
+mkc.addEventListener('contextmenu',e=>e.preventDefault());
+function mkUndo(){if(!mk.acts.length)return;mk.acts.pop();mkReq();}
+function mkClear(){if(!mkVisible().length)return;mk.acts.push({t:'clear'});mkReq();toast('Drawing cleared',()=>{if(mk.on&&mk.acts.length&&mk.acts[mk.acts.length-1].t==='clear')mkUndo();});}
+function setMarkup(on){
+ if(on===mk.on)return;
+ if(on&&!vertexCount){toast('Open a scan first.');return;}
+ if(on){if(document.body.classList.contains('hideui'))setUi(true);if(mapBig)$('bigBtn').click();$('help').classList.add('hidden');$('helpBtn').setAttribute('aria-pressed',false);}
+ mk.on=on;mk.acts=[];mk.cur=null;mk.id=null;mk.hover=null;
+ keys.clear();joyRelease();drag=null;canvas.classList.remove('drag');
+ document.body.classList.toggle('markup',on);$('mkBtn').setAttribute('aria-pressed',on);
+ if(on){mkResize();toast('Walking is paused while you mark up, so your drawing stays lined up with this view.');}
+ else{mkDraw();$('toast').classList.add('hidden');}
+}
+function leaveMarkup(){
+ if(!mk.on)return;
+ if(!mkVisible().length){setMarkup(false);return;}
+ ask({title:'Leave markup?',body:'Your drawing is cleared when you leave, since it only lines up with this view. Export it first if you want to keep it.',ok:'Clear & leave',cancel:'Keep drawing',danger:true}).then(ok=>{if(ok)setMarkup(false);});
+}
+$('mkBtn').onclick=()=>mk.on?leaveMarkup():setMarkup(true);
+$('mkDone').onclick=leaveMarkup;
+$('mkUndo').onclick=mkUndo;
+$('mkClear').onclick=mkClear;
+$('mkExport').onclick=()=>{if(!vertexCount||capReq)return;capMk=true;capReq=true;};
+$('mkTools').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mk.tool=b.dataset.tool;mkReq();});
+$('mkColors').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mk.color=b.dataset.color;mk.custom=false;if(mk.tool==='eraser')mk.tool='pen';mkSave();mkReq();});
+$('mkCustom').addEventListener('input',e=>{mk.color=e.target.value;mk.custom=true;if(mk.tool==='eraser')mk.tool='pen';mkSave();mkReq();});
+$('mkCustom').addEventListener('click',()=>{if(!mk.custom){mk.color=$('mkCustom').value;mk.custom=true;if(mk.tool==='eraser')mk.tool='pen';mkSave();mkReq();}});
+$('mkSize').addEventListener('input',e=>{mk.size=+e.target.value;mkSave();mkReq();});
+mkUi();
+
 function resize(){const dpr=Math.min(devicePixelRatio||1,1.5);canvas.width=Math.round(innerWidth*dpr);canvas.height=Math.round(innerHeight*dpr);}
-addEventListener('resize',()=>{resize();layoutMap();placeJoy();});resize();
+addEventListener('resize',()=>{resize();layoutMap();placeJoy();if(mk.on)mkResize();});resize();
 
 /* ---------- frame loop ---------- */
 let last=performance.now(),frames=0,fpsT=last,lastXY='';
 function frame(now){
  const dt=Math.min(0.05,(now-last)/1000);last=now;
- if(S.meta){
+ if(S.meta&&!mk.on){
   const run=keys.has('ShiftLeft')||keys.has('ShiftRight')?3.6:1.5;
   let fw=(keys.has('KeyW')||keys.has('ArrowUp')?1:0)-(keys.has('KeyS')||keys.has('ArrowDown')?1:0);
   let st=(keys.has('KeyD')?1:0)-(keys.has('KeyA')?1:0);
